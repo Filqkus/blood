@@ -1994,8 +1994,13 @@ function Invoke-BloodInstall {
                 }
             }
             $lockHint = ""
-            if (($swapError.Exception -is [System.UnauthorizedAccessException]) -or ($swapError.Exception -is [System.IO.IOException])) {
-                $lockHint = " Close running processes locking install files and retry the upgrade."
+            $lockError = $swapError.Exception
+            while ($null -ne $lockError) {
+                if ($lockError -is [System.UnauthorizedAccessException] -or $lockError -is [System.IO.IOException]) {
+                    $lockHint = " Close running processes locking install files and retry the upgrade."
+                    break
+                }
+                $lockError = $lockError.InnerException
             }
             if ($rollbackClean) {
                 throw "Installation failed and was rolled back cleanly: $($swapError.Exception.Message).$lockHint"

@@ -1344,6 +1344,8 @@ try {
         "-SkipDoctor"
     )
     Assert-True ($rbRun.ExitCode -ne 0) "Swap with exclusive lock on root file fails non-zero ($($rbRun.ExitCode))"
+    $rbOut = ConvertTo-NormalizedProcessOutput -Text ($rbRun.Stdout + $rbRun.Stderr)
+    Assert-True ($rbOut -match 'Close running processes locking install files') "Swap failure on a locked file prints the locked-file hint"
     Assert-True ((& $liveBlood --version).Trim() -eq "blood 0.0.1 (mock-v1)") "Rollback restored bin\blood.exe cleanly back to v1"
     Assert-True ([System.IO.File]::ReadAllText($currentPtr).Trim() -eq $v1Slot) "Rollback restored std-store.current back to v1 slot"
     Assert-True (-not (Test-Path -LiteralPath $v2SlotDir)) "Rollback removed newly placed v2 slot directory"
